@@ -1,10 +1,10 @@
-# Article 4: VM Automation Layer — From One Command to a Real Task Library
+# VM Automation Layer — From One Command to a Real Task Library
 
 ## Goal
 
 Turn the single hardcoded `systemctl status sshd` call from Part 3 into a small, reusable library of approved administrative tasks — check disk, check CPU, list processes, list running services, restart a service — that the AI agent can call by name instead of by raw shell command. This becomes the layer the natural-language agent (Part 7) sits on top of.
 
-## Step 1 — Design the task interface
+## 1. Design the task interface
 
 Before writing code, decide the shape of a "task." Keep it simple and structured, since this becomes the contract the AI agent uses later:
 
@@ -19,7 +19,7 @@ TASKS = {
 
 `restart_service` is handled separately in Step 4, since it's the one task that takes a parameter — the first place where user input becomes part of a command, and the seed of why guardrails (Part 5) matter.
 
-## Step 2 — Refactor the SSH connection into a reusable module
+## 2. Refactor the SSH connection into a reusable module
 
 Rather than one-off scripts, wrap the vault-fetch + SSH-connect logic from Part 3 into a function you can call repeatedly. This goes in a new file, `vm_tasks.py`:
 
@@ -52,7 +52,7 @@ def get_ssh_client():
     return ssh
 ```
 
-## Step 3 — Add the task runner
+## 3. Add the task runner
 
 Still in `vm_tasks.py`:
 
@@ -81,7 +81,7 @@ def run_task(task_name, ssh):
     }
 ```
 
-## Step 4 — Add the parameterized task with an explicit allowlist
+## 4. Add the parameterized task with an explicit allowlist
 
 Also in `vm_tasks.py`. This is the one task that accepts a parameter, and the allowlist here is the project's first real guardrail — ahead of the dedicated guardrails article:
 
@@ -102,7 +102,7 @@ def restart_service(service_name, ssh):
     }
 ```
 
-## Step 5 — Run all tasks end to end
+## 5. Run all tasks end to end
 
 Create `run_all_tasks.py`:
 
@@ -127,7 +127,7 @@ python run_all_tasks.py
 
 Expected: four labeled sections in the output — disk usage, CPU snapshot, running processes, active services — each pulled live from `WEB01` over the same vault-authenticated SSH session built in Part 3.
 
-## Step 6 — Verify the guardrail actually blocks unapproved input
+## 6. Verify the guardrail actually blocks unapproved input
 
 Create `test_guardrail.py`:
 
@@ -153,11 +153,11 @@ python test_guardrail.py
 
 Expected: the first call succeeds and restarts the SSH service; the second raises `PermissionError` before anything reaches the VM — the arbitrary string never gets passed to the shell.
 
-## Wrapping Up
+## 7. Wrapping Up
 
 The AI agent now has a real set of tasks to work with, instead of one hardcoded command.
 
-**Completed:**
+Completed:
 
 - Refactored the vault-to-VM connection from Part 3 into a reusable `get_ssh_client()` function.
 - Built a task library covering disk, CPU, process, and service checks — callable by name, not by raw shell string.
