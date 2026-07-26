@@ -1,4 +1,4 @@
-# Article 3: From Vault to VM — Authenticating with a Service Principal's Secret
+# From Vault to VM — Authenticating with a Service Principal's Secret
 
 ## Goal
 
